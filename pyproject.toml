@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-guardrails-gateway"
+description = "A security gateway between your users and any LLM: blocks prompt injection, hides personal data and secrets, catches leaks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Shravan" }]
+keywords = ["llm", "ai-security", "prompt-injection", "guardrails", "pii", "rag", "ai-agents"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent", "Topic :: Security"]
+dependencies = []
+dynamic = ["version"]
+
+[project.optional-dependencies]
+claude = ["anthropic>=0.125"]
+
+[project.scripts]
+guardrails-gateway = "guardrails_gateway.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/shravan2705/llm-guardrails-gateway"
+Issues = "https://github.com/shravan2705/llm-guardrails-gateway/issues"
+
+[tool.setuptools]
+packages = ["guardrails_gateway"]
+
+[tool.setuptools.dynamic]
+version = { attr = "guardrails_gateway.__version__" }

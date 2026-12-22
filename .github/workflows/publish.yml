@@ -1,0 +1,54 @@
+# Publishes to PyPI when a GitHub release is published.
+# Uses PyPI Trusted Publishing: PyPI trusts this workflow, so no password or token is stored anywhere.
+name: publish
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: The release tag must match the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(python -c "import guardrails_gateway; print(guardrails_gateway.__version__)")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Release tag is $TAG but the package version is $version. Tag it v$version, or change __version__."
+            exit 1
+          fi
+      - run: python -m unittest discover -s tests
+      - run: python tools/pypi_readme.py
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/llm-guardrails-gateway/
+    permissions:
+      id-token: write   # proves to PyPI that this is the trusted workflow
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
