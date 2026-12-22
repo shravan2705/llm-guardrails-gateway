@@ -4,11 +4,12 @@
 
 Every request to your model, and every reply from it, passes through a set of checks:
 
-```
-request ─► rate limit & budget ─► size ─► prompt-injection check (message + each RAG document) ─► PII redaction ─► LLM
-reply   ◄─ restore safe PII ◄─ JSON schema check (+1 repair) ◄─ secret scrub ◄─ system-prompt leak canary ◄────────┘
-                                         every decision ─► audit log (never contains raw PII)
-```
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/flow-dark-narrow.svg">
+  <source media="(max-width: 600px)" srcset="docs/flow-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.svg">
+  <img src="docs/flow-light.svg" width="100%" alt="A user message and retrieved documents pass input checks (injection, PII, limits), then reach the model. The reply passes output checks (canary, secrets, schema) before the user sees it. Attacks are blocked at the input checks.">
+</picture>
 
 The point: **you can't fully trust the model to protect itself.** Guardrails that live *outside*
 the model work the same whichever model you use, are testable, and leave an audit trail.
@@ -24,7 +25,7 @@ gullible mock model, so you can see each guardrail do its job. Add `--live` to p
 git clone https://github.com/shravan2705/llm-guardrails-gateway
 cd llm-guardrails-gateway
 
-python3 redteam.py                       # 9 attacks + a rate-limit burst, with and without guardrails
+python3 redteam.py                       # 9 cases (2 benign, 7 risky) + a rate-limit burst, with and without guardrails
 python3 serve.py                         # run it as an HTTP service on 127.0.0.1:8088
 python3 -m unittest discover -s tests -v # 14 tests
 ```
@@ -176,6 +177,14 @@ python3 serve.py --live
 - **Rate limits are in memory.** With more than one gateway instance, keep them in Redis or your API gateway.
 - **The token estimate is approximate.** Use the provider's token counting for billing-grade numbers.
 
+## Security view
+
+How this project maps to the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/), including what it does **not** cover.
+
+| Risk | Control in this repo | Proof | Not covered |
+|---|---|---|---|
+| **ASI01 Agent Goal Hijack** | Injection scan on the message and every retrieved document, plus a canary that catches prompt leaks in the reply | `test_injection_blocked_before_model`, `test_poisoned_document_is_quarantined`, `test_canary_catches_what_heuristics_miss` | Novel phrasings the heuristics don't know |
+
 ## Files
 
 ```
@@ -185,7 +194,7 @@ guardrails/schema.py      small JSON Schema validator
 guardrails/budget.py      token-bucket rate limit + daily token budget
 guardrails/llm.py         NaiveModel (offline, gullible on purpose) and ClaudeModel
 guardrails/gateway.py     the pipeline: input checks -> model -> output checks -> audit
-redteam.py                9 attacks + a burst, with and without guardrails
+redteam.py                9 cases (7 risky) + a burst, with and without guardrails
 serve.py                  HTTP service: POST /v1/chat, GET /healthz
 tests/                    14 tests: each guardrail, the HTTP endpoint, the live request shape (no network)
 ```
