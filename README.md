@@ -21,11 +21,11 @@ secrets from the model, and catches leaks in the reply. Plain Python, no depende
 
 ### Step 1: Install
 
-You need Python 3.10 or newer, and git.
+You need Python 3.10 or newer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install git+https://github.com/shravan2705/llm-guardrails-gateway
+pip install llm-guardrails-gateway
 ```
 
 On Windows, activate with `.venv\Scripts\activate`.
@@ -126,7 +126,7 @@ print(Gateway(ollama).chat("user-1", "What are your opening hours?").reply)
 <summary><b>Use Claude</b></summary>
 
 ```bash
-pip install "llm-guardrails-gateway[claude] @ git+https://github.com/shravan2705/llm-guardrails-gateway"
+pip install "llm-guardrails-gateway[claude]"
 export ANTHROPIC_API_KEY=...
 ```
 
