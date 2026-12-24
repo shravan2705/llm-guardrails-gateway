@@ -54,7 +54,7 @@ exposing it anywhere.
 ## Use real Claude (`--live`)
 
 ```bash
-pip install "llm-guardrails-gateway[claude] @ git+https://github.com/shravan2705/llm-guardrails-gateway"
+pip install "llm-guardrails-gateway[claude]"
 ant auth login                      # or: export ANTHROPIC_API_KEY=...
 guardrails-gateway demo --live
 guardrails-gateway serve --live
