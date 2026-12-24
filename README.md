@@ -206,4 +206,7 @@ git clone https://github.com/shravan2705/llm-guardrails-gateway && cd llm-guardr
 python3 -m unittest discover -s tests
 ```
 
-MIT licensed. All names, card numbers and keys in the examples are fake.
+## License
+
+Released under the [MIT License](https://github.com/shravan2705/llm-guardrails-gateway/blob/main/LICENSE).
+Examples use synthetic data only and contain no real personal information or credentials.
