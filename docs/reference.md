@@ -55,7 +55,7 @@ exposing it anywhere.
 
 ```bash
 pip install "llm-guardrails-gateway[claude]"
-ant auth login                      # or: export ANTHROPIC_API_KEY=...
+ant auth login                      # or: export ANTHROPIC_API_KEY=...  (ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)
 guardrails-gateway demo --live
 guardrails-gateway serve --live
 ```
